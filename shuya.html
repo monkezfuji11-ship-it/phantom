@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>EISENHERZ IST DEIN VATER</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;background:black;color:#f00;font-family:monospace;overflow:hidden}
+
+/* COMMON */
+.full{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+.hidden{display:none}
+.glitch{animation:glitch .25s infinite}
+@keyframes glitch{0%{text-shadow:2px 0 red,-2px 0 cyan}50%{text-shadow:-2px 0 red,2px 0 cyan}}
+.shake{animation:shake .08s infinite}
+@keyframes shake{0%{transform:translate(0,0)}25%{transform:translate(3px,-3px)}50%{transform:translate(-3px,3px)}75%{transform:translate(3px,3px)}}
+.flash{animation:flash .3s infinite}
+@keyframes flash{0%{background:red;color:black}50%{background:black;color:red}}
+
+button{padding:14px 18px;background:red;color:black;border:none;font-weight:bold}
+
+/* WINDOWS */
+.win{position:absolute;border:2px solid red;box-shadow:0 0 25px red;padding:10px;background:black;width:220px}
+.jump{position:absolute;animation:jump 0.4s infinite}
+@keyframes jump{
+0%{top:10%;left:10%}
+25%{top:60%;left:20%}
+50%{top:30%;left:70%}
+75%{top:70%;left:50%}
+100%{top:10%;left:10%}
+}
+
+/* MATRIX */
+canvas{position:fixed;inset:0;pointer-events:none;opacity:.25}
+
+/* BOOT */
+#boot .logo{width:120px;height:120px;border:3px solid red;border-radius:50%;
+display:flex;align-items:center;justify-content:center;animation:spin 2s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#boot .dots span{animation:dot 1.4s infinite}
+#boot .dots span:nth-child(2){animation-delay:.2s}
+#boot .dots span:nth-child(3){animation-delay:.4s}
+@keyframes dot{0%{opacity:.2}50%{opacity:1}100%{opacity:.2}}
+
+/* BIOS */
+#bios{color:#0f0;background:#001;font-size:12px;align-items:flex-start;justify-content:flex-start;padding:12px}
+
+/* POLICE STYLE (FAKE) */
+#police .badge{width:140px;height:140px;border:3px solid red;border-radius:50%;
+display:flex;align-items:center;justify-content:center;font-weight:bold}
+
+/* FAKE VIDEO */
+#video{background:repeating-linear-gradient(
+  0deg, rgba(255,0,0,.08) 0, rgba(255,0,0,.08) 1px, transparent 1px, transparent 3px)}
+.scan{animation:scan 2s linear infinite}
+@keyframes scan{0%{background-position:0 0}100%{background-position:0 100%}}
+</style>
+</head>
+<body>
+
+<canvas id="matrix"></canvas>
+
+<!-- PHASE 0 -->
+<div id="p0" class="full">
+  <div class="shake">
+    <div class="glitch">⚠ IHRE DATEN WURDEN GEHACKT ⚠</div><br>
+    <button onclick="go(1)">WEITER</button>
+  </div>
+</div>
+
+<!-- PHASE 1: BOOT -->
+<div id="boot" class="full hidden">
+  <div style="text-align:center">
+    <div class="logo">ANDROID</div>
+    <div class="dots"><span>.</span><span>.</span><span>.</span></div>
+  </div>
+</div>
+
+<!-- PHASE 2: BIOS -->
+<div id="bios" class="full hidden">
+  <pre>
+BIOS SETUP UTILITY
+CPU CHECK .......... OK
+MEMORY CHECK ....... OK
+STORAGE ............ OK
+SECURITY MODULE .... ACTIVE
+PRESS F1 TO CONTINUE
+  </pre>
+</div>
+
+<!-- PHASE 3: MULTI WINDOWS -->
+<div id="wins" class="full hidden">
+  <div class="win" style="top:10%;left:10%">CONNECTING TO SERVER…</div>
+  <div class="win" style="top:40%;left:60%">WHATSAPP: FOUND</div>
+  <div class="win" style="top:65%;left:25%">GALLERY: FOUND</div>
+  <div class="win jump">HEX ERROR 0xDEAD9F</div>
+</div>
+
+<!-- PHASE 4: FAKE VIDEO -->
+<div id="video" class="full hidden scan">
+  <div class="glitch">LIVE FEED • NODE 07</div>
+</div>
+
+<!-- PHASE 5: POLICE -->
+<div id="police" class="full hidden flash">
+  <div style="text-align:center">
+    <div class="badge">CYBER<br>UNIT</div>
+    <div>ILLEGALER ZUGRIFF ERKANNT</div>
+  </div>
+</div>
+
+<!-- PHASE 6: LOCK -->
+<div id="lock" class="full hidden flash">
+  <div>SYSTEM FAILURE<br>RESTARTING…</div>
+</div>
+
+<script>
+/* MATRIX */
+const c=document.getElementById("matrix"),x=c.getContext("2d");
+c.width=innerWidth;c.height=innerHeight;
+const cols=Array(Math.floor(c.width/14)).fill(0);
+setInterval(()=>{
+x.fillStyle="rgba(0,0,0,.1)";x.fillRect(0,0,c.width,c.height);
+x.fillStyle="red";
+cols.forEach((y,i)=>{x.fillText(Math.random()>0.5?"1":"0",i*14,y);cols[i]=y>c.height?0:y+14});
+},40);
+
+/* AUDIO */
+function alarm(){
+const a=new (AudioContext||webkitAudioContext)();
+const o=a.createOscillator();o.type="sawtooth";
+o.frequency.exponentialRampToValueAtTime(1200,a.currentTime+1);
+o.connect(a.destination);o.start();setTimeout(()=>o.stop(),1200);
+}
+
+/* PHASES */
+const phases=["p0","boot","bios","wins","video","police","lock"];
+let idx=0;
+function go(n){
+document.documentElement.requestFullscreen().catch(()=>{});
+navigator.vibrate&&navigator.vibrate([300,200,300,200,800]);
+alarm();
+document.getElementById(phases[idx]).classList.add("hidden");
+idx=n;
+document.getElementById(phases[idx]).classList.remove("hidden");
+setTimeout(()=>{ if(idx<phases.length-1) go(idx+1); else setTimeout(()=>location.reload(),2000); }, 2000);
+}
+</script>
+</body>
+</html>
+s
